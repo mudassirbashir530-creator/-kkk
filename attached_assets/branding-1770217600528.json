@@ -1,0 +1,114 @@
+{
+  "colorScheme": "light",
+  "fonts": [
+    {
+      "family": "Helvetica",
+      "role": "body"
+    },
+    {
+      "family": "Tahoma",
+      "role": "body"
+    },
+    {
+      "family": "Arial",
+      "role": "body"
+    },
+    {
+      "family": "PingFang SC",
+      "role": "body"
+    },
+    {
+      "family": "Microsoft YaHei",
+      "role": "body"
+    }
+  ],
+  "colors": {
+    "primary": "#FFEED0",
+    "accent": "#FF9966",
+    "background": "#F5F6FA",
+    "textPrimary": "#333333",
+    "link": "#FF9966"
+  },
+  "typography": {
+    "fontFamilies": {
+      "primary": "Helvetica",
+      "heading": "Helvetica"
+    },
+    "fontStacks": {
+      "heading": [
+        "Helvetica",
+        "Tahoma",
+        "Arial",
+        "PingFang SC",
+        "Microsoft YaHei"
+      ],
+      "body": [
+        "Helvetica",
+        "Tahoma",
+        "Arial",
+        "PingFang SC",
+        "Microsoft YaHei"
+      ],
+      "paragraph": [
+        "Helvetica",
+        "Tahoma",
+        "Arial",
+        "PingFang SC",
+        "Microsoft YaHei"
+      ]
+    },
+    "fontSizes": {
+      "h1": "20px",
+      "h2": "21px",
+      "body": "14px"
+    }
+  },
+  "spacing": {
+    "baseUnit": 4,
+    "borderRadius": "0px"
+  },
+  "components": {},
+  "images": {
+    "logo": "https://daraz-open-platform-public.oss-ap-southeast-1.aliyuncs.com/online/oss_Darazlogo_1689305360690__wY6E.jpg",
+    "favicon": null,
+    "ogImage": null,
+    "logoAlt": "logo"
+  },
+  "__framework_hints": [],
+  "__llm_logo_reasoning": {
+    "selectedIndex": 0,
+    "reasoning": "Selected #0 because it is the only visible logo candidate, matches the brand inferred from the URL and page title (Daraz), and is of medium size, making it the most likely primary brand logo.",
+    "confidence": 0.8,
+    "source": "llm"
+  },
+  "personality": {
+    "tone": "professional",
+    "energy": "medium",
+    "targetAudience": "businesses and developers"
+  },
+  "designSystem": {
+    "framework": "custom",
+    "componentLibrary": ""
+  },
+  "confidence": {
+    "buttons": 0,
+    "colors": 0.9,
+    "overall": 0.45
+  },
+  "__llm_metadata": {
+    "logoSelection": {
+      "llmCalled": true,
+      "llmSucceeded": true,
+      "finalSource": "llm",
+      "rawLogoSelection": {
+        "selectedLogoIndex": 0,
+        "selectedLogoReasoning": "Selected #0 because it is the only visible logo candidate, matches the brand inferred from the URL and page title (Daraz), and is of medium size, making it the most likely primary brand logo.",
+        "confidence": 0.8
+      }
+    },
+    "buttonClassification": {
+      "llmCalled": false,
+      "llmSucceeded": false
+    }
+  }
+}
