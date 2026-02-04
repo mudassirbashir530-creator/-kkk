@@ -41,10 +41,40 @@ export async function registerRoutes(
   });
 
   // Callback / Exchange Code
-  // NOTE: This endpoint is usually hit by the frontend after it receives the code, 
-  // OR the browser is redirected here.
-  // Let's assume the browser redirects to a frontend route /stores/callback?code=...
-  // and the frontend calls this API endpoint with the code.
+  // This handles the redirect from Daraz
+  app.get('/api/stores/callback', isAuthenticated, async (req: any, res) => {
+    const code = req.query.code as string;
+    const userId = req.user.claims.sub;
+
+    if (!code) {
+      return res.redirect('/stores?error=Missing code');
+    }
+
+    try {
+      // Exchange code for token
+      const response = await darazRequest("/auth/token/create", { code }, DARAZ_APP_KEY, DARAZ_APP_SECRET);
+      
+      const storeData = {
+        userId,
+        name: response.account || response.account_platform || "Daraz Store",
+        sellerId: response.country_user_info?.[0]?.seller_id || "unknown",
+        accessToken: response.access_token,
+        refreshToken: response.refresh_token,
+        accessTokenExpiresAt: new Date(Date.now() + (response.expires_in * 1000)),
+        refreshTokenExpiresAt: new Date(Date.now() + (30 * 24 * 60 * 60 * 1000)), // Approx 30 days usually
+        region: response.country || "pk",
+        params: response,
+      };
+
+      await storage.createStore(storeData);
+      res.redirect('/stores?success=true');
+    } catch (error: any) {
+      console.error("Daraz Auth Error:", error);
+      res.redirect(`/stores?error=${encodeURIComponent(error.message)}`);
+    }
+  });
+
+  // Keep the POST endpoint just in case manual exchange is needed, but the GET callback is primary for OAuth redirect flow
   app.post(api.stores.exchangeCode.path, isAuthenticated, async (req: any, res) => {
     const { code } = req.body;
     const userId = req.user.claims.sub;
