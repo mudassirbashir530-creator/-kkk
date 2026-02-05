@@ -6,10 +6,25 @@ import { ShoppingBag, DollarSign, Store, Package } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useEffect } from "react";
+import { useToast } from "@/hooks/use-toast";
 
 export default function Dashboard() {
   const { data: orders, isLoading: ordersLoading } = useOrders();
   const { data: stores, isLoading: storesLoading } = useStores();
+  const { toast } = useToast();
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("store_connected") === "true") {
+      toast({
+        title: "Success!",
+        description: "Your Daraz store has been connected successfully.",
+      });
+      // Clean up URL
+      window.history.replaceState({}, "", window.location.pathname);
+    }
+  }, [toast]);
 
   // Derived Statistics
   const totalOrders = orders?.length || 0;
