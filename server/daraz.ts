@@ -1,62 +1,80 @@
-import crypto from 'crypto';
+import crypto from "crypto";
 
-const DARAZ_API_URL = "https://api.daraz.pk/rest";
-
-export function generateSignature(params: Record<string, any>, appSecret: string): string {
-  // 1. Sort all parameters (including system parameters) alphabetically
+/**
+ * Robust HMAC-SHA256 signing helper function for Daraz API.
+ * 
+ * Logic:
+ * 1. Sort all parameters (except 'sign' and 'byte_param') alphabetically.
+ * 2. Concatenate them as key+value.
+ * 3. Add the API path as a prefix.
+ * 4. Hash the result using APP_SECRET (HMAC-SHA256).
+ * 5. Convert the hash to Uppercase Hex.
+ */
+export function signRequest(path: string, params: Record<string, any>, secret: string): string {
+  // 1. Sort all parameters alphabetically
   const keys = Object.keys(params).sort();
-
-  // 2. Concatenate keys and values
-  let strToSign = "";
+  
+  // 2. Concatenate them as key+value
+  let queryStr = "";
   for (const key of keys) {
-    strToSign += key + params[key];
+    if (key === "sign" || key === "byte_param") continue;
+    queryStr += key + String(params[key]);
   }
-
-  // 3. HMAC-SHA256 signature
-  return crypto.createHmac("sha256", appSecret).update(strToSign).digest("hex").toUpperCase();
+  
+  // 3. Add the API path as a prefix
+  const payload = path + queryStr;
+  
+  // 4. Hash the result using APP_SECRET and convert to Uppercase Hex
+  const hmac = crypto.createHmac("sha256", secret);
+  hmac.update(payload);
+  
+  return hmac.digest("hex").toUpperCase();
 }
 
+/**
+ * Makes a signed request to Daraz API Gateway.
+ */
 export async function darazRequest(
-  apiPath: string, 
+  path: string, 
   params: Record<string, any>, 
   appKey: string, 
   appSecret: string, 
   accessToken?: string
 ) {
-  const timestamp = Date.now();
-  const systemParams: Record<string, any> = {
+  const commonParams: Record<string, any> = {
     app_key: appKey,
-    timestamp: timestamp,
+    timestamp: Date.now().toString(),
     sign_method: "sha256",
     ...params,
   };
 
   if (accessToken) {
-    systemParams.access_token = accessToken;
+    commonParams.access_token = accessToken;
   }
 
-  // Generate signature
-  const sign = generateSignature(systemParams, appSecret);
-  systemParams.sign = sign;
+  const signature = signRequest(path, commonParams, appSecret);
+  commonParams.sign = signature;
 
-  // Construct URL with query params
-  const url = new URL(DARAZ_API_URL + apiPath);
-  Object.keys(systemParams).forEach(key => url.searchParams.append(key, String(systemParams[key])));
+  const urlParams = new URLSearchParams();
+  for (const [key, value] of Object.entries(commonParams)) {
+    urlParams.append(key, String(value));
+  }
 
-  console.log(`[Daraz API] Requesting ${url.toString()}`);
+  const baseUrl = "https://api.daraz.pk/rest";
+  const url = `${baseUrl}${path}?${urlParams.toString()}`;
 
-  const response = await fetch(url.toString(), {
-    method: "POST", // Daraz usually accepts POST for all
+  const res = await fetch(url, {
+    method: "GET", // Most Daraz endpoints are GET, though some might be POST
     headers: {
-      "Content-Type": "application/json;charset=utf-8", // Or form-urlencoded
+      "Content-Type": "application/json",
     },
-    // Some endpoints might require body, but REST API often takes params in URL or body. 
-    // Replit fetch/node fetch. Let's try URL params first as it's safer for signature matching.
   });
 
-  const data = await response.json();
-  if (data.code && data.code !== "0") {
-    throw new Error(`Daraz API Error: ${data.msg || data.message} (Code: ${data.code})`);
+  const data = await res.json();
+  
+  if (data.code !== "0" && data.message) {
+    throw new Error(`Daraz API Error (${data.code}): ${data.message}`);
   }
+  
   return data;
 }

@@ -51,23 +51,26 @@ export async function registerRoutes(
     }
 
     try {
-      // Exchange code for token
+      // Exchange code for token using the robust signing logic in darazRequest
       const response = await darazRequest("/auth/token/create", { code }, DARAZ_APP_KEY, DARAZ_APP_SECRET);
+      
+      // The response typically contains:
+      // { access_token, refresh_token, expires_in, refresh_expires_in, country, account, account_id, ... }
       
       const storeData = {
         userId,
         name: response.account || response.account_platform || "Daraz Store",
-        sellerId: response.country_user_info?.[0]?.seller_id || "unknown",
+        sellerId: response.country_user_info?.[0]?.seller_id || response.account_id || "unknown",
         accessToken: response.access_token,
         refreshToken: response.refresh_token,
         accessTokenExpiresAt: new Date(Date.now() + (response.expires_in * 1000)),
-        refreshTokenExpiresAt: new Date(Date.now() + (30 * 24 * 60 * 60 * 1000)), // Approx 30 days usually
+        refreshTokenExpiresAt: new Date(Date.now() + (response.refresh_expires_in ? response.refresh_expires_in * 1000 : 30 * 24 * 60 * 60 * 1000)),
         region: response.country || "pk",
-        params: response,
       };
 
       await storage.createStore(storeData);
-      res.redirect('/stores?success=true');
+      // Redirect to dashboard with success flag
+      res.redirect('/dashboard?store_connected=true');
     } catch (error: any) {
       console.error("Daraz Auth Error:", error);
       res.redirect(`/stores?error=${encodeURIComponent(error.message)}`);
