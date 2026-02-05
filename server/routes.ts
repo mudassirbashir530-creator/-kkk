@@ -160,10 +160,9 @@ export async function registerRoutes(
                paymentMethod: dOrder.payment_method,
                status: dOrder.statuses?.[0] || dOrder.status || "pending",
                itemsCount: parseInt(dOrder.items_count) || 0,
-               items: dOrder.items || [], // Items might need separate fetch (/order/items/get) but sometimes included
+               items: dOrder.items || [],
                shippingInfo: {
-                 firstName: dOrder.address_billing?.first_name,
-                 lastName: dOrder.address_billing?.last_name,
+                 name: `${dOrder.address_billing?.first_name || ""} ${dOrder.address_billing?.last_name || ""}`.trim(),
                  phone: dOrder.address_billing?.phone,
                  address: dOrder.address_billing?.address1,
                  city: dOrder.address_billing?.city,

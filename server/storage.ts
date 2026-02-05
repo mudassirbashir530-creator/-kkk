@@ -26,7 +26,7 @@ export class DatabaseStorage implements IStorage {
     return store;
   }
 
-  async createStore(store: InsertStore): Promise<Store> {
+  async createStore(store: InsertStore & { userId: string }): Promise<Store> {
     const [newStore] = await db.insert(stores).values(store).returning();
     return newStore;
   }
